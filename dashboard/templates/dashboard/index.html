@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>SAE 2.04 - Températures</title>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f8f9fa; color: #333; margin: 0; padding: 20px; }
+        .container { max-width: 1000px; margin: 0 auto; background: white; padding: 20px; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
+        h1 { color: #2c3e50; border-bottom: 2px solid #e9ecef; padding-bottom: 10px; }
+        .filtres { background: #eef2f5; padding: 15px; border-radius: 5px; margin-bottom: 20px; display: flex; gap: 15px; align-items: flex-end; }
+        .filtres label { display: block; font-size: 0.9em; font-weight: bold; margin-bottom: 5px; color: #555;}
+        .filtres input { padding: 8px; border: 1px solid #ccc; border-radius: 4px; }
+        .btn { padding: 9px 15px; border: none; border-radius: 4px; cursor: pointer; font-weight: bold; }
+        .btn-filtrer { background: #34495e; color: white; }
+        .btn-csv { background: #27ae60; color: white; text-decoration: none; display: inline-block; }
+        table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+        th, td { padding: 12px; text-align: left; border-bottom: 1px solid #ddd; }
+        th { background-color: #f1f3f5; color: #495057; }
+        tr:hover { background-color: #f8f9fa; }
+        .temp-froide { color: #2980b9; font-weight: bold; }
+        .temp-chaude { color: #c0392b; font-weight: bold; }
+        .temp-ok { color: #7f8c8d; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>Contrôle Thermique des Infrastructures</h1>
+
+    <form method="GET" class="filtres">
+        <div>
+            <label>ID ou Nom Capteur :</label>
+            <input type="text" name="filtre_id" placeholder="Ex: B8A5F3..." value="{{ request.GET.filtre_id }}">
+        </div>
+        <div>
+            <label>Depuis le :</label>
+            <input type="date" name="date_debut" value="{{ request.GET.date_debut }}">
+        </div>
+        <div>
+            <label>Jusqu'au :</label>
+            <input type="date" name="date_fin" value="{{ request.GET.date_fin }}">
+        </div>
+        <div>
+            <button type="submit" class="btn btn-filtrer">Filtrer les données</button>
+            <button type="submit" name="exporter_csv" value="1" class="btn btn-csv">Exporter en CSV</button>
+        </div>
+    </form>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Capteur</th>
+                <th>Pièce</th>
+                <th>Date / Heure</th>
+                <th>Température</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for mesure in mesures %}
+            <tr>
+                <td>{{ mesure.id_capteur.nom_capteur }} <br><small>({{ mesure.id_capteur.id_capteur }})</small></td>
+                <td>{{ mesure.id_capteur.piece }}</td>
+                <td>{{ mesure.timestamp_mesure|date:"d/m/Y H:i:s" }}</td>
+                <td class="{% if mesure.temperature < 19 %} temp-froide {% elif mesure.temperature > 24 %} temp-chaude {% else %} temp-ok {% endif %}">
+                    {{ mesure.temperature }} °C
+                </td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="4" style="text-align:center;">Aucune mesure trouvée avec ces filtres.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+</body>
+</html>

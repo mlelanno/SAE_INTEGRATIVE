@@ -3,6 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <title>SAE 2.04 - Températures</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <style>
         body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f8f9fa; color: #333; margin: 0; padding: 20px; }
         .container { max-width: 1000px; margin: 0 auto; background: white; padding: 20px; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
@@ -13,6 +14,7 @@
         .btn { padding: 9px 15px; border: none; border-radius: 4px; cursor: pointer; font-weight: bold; }
         .btn-filtrer { background: #34495e; color: white; }
         .btn-csv { background: #27ae60; color: white; text-decoration: none; display: inline-block; }
+        .graph-container { margin-bottom: 30px; padding: 15px; background: #fff; border: 1px solid #ddd; border-radius: 5px; }
         table { width: 100%; border-collapse: collapse; margin-top: 10px; }
         th, td { padding: 12px; text-align: left; border-bottom: 1px solid #ddd; }
         th { background-color: #f1f3f5; color: #495057; }
@@ -46,6 +48,10 @@
         </div>
     </form>
 
+    <div class="graph-container">
+        <canvas id="tempChart" height="100"></canvas>
+    </div>
+
     <table>
         <thead>
             <tr>
@@ -53,6 +59,7 @@
                 <th>Pièce</th>
                 <th>Date / Heure</th>
                 <th>Température</th>
+                <th>Actions</th>
             </tr>
         </thead>
         <tbody>
@@ -64,15 +71,50 @@
                 <td class="{% if mesure.temperature < 19 %} temp-froide {% elif mesure.temperature > 24 %} temp-chaude {% else %} temp-ok {% endif %}">
                     {{ mesure.temperature }} °C
                 </td>
+                <td>
+                    <a href="{% url 'modifier' mesure.id_capteur.id_capteur %}" style="text-decoration:none; margin-right:10px;">✏️</a>
+                    <a href="{% url 'supprimer' mesure.id_capteur.id_capteur %}" style="text-decoration:none;" onclick="return confirm('Supprimer ce capteur ?')">❌</a>
+                </td>
             </tr>
             {% empty %}
             <tr>
-                <td colspan="4" style="text-align:center;">Aucune mesure trouvée avec ces filtres.</td>
+                <td colspan="5" style="text-align:center;">Aucune mesure trouvée avec ces filtres.</td>
             </tr>
             {% endfor %}
         </tbody>
     </table>
 </div>
+
+<script>
+    const ctx = document.getElementById('tempChart').getContext('2d');
+    const dates = {{ dates_graph|safe }};
+    const temperatures = {{ temps_graph|safe }};
+
+    new Chart(ctx, {
+        type: 'line',
+        data: {
+            labels: dates,
+            datasets: [{
+                label: 'Évolution de la Température (°C)',
+                data: temperatures,
+                borderColor: '#e74c3c',
+                backgroundColor: 'rgba(231, 76, 60, 0.2)',
+                borderWidth: 2,
+                pointRadius: 3,
+                tension: 0.3
+            }]
+        },
+        options: {
+            responsive: true,
+            scales: {
+                y: {
+                    beginAtZero: false,
+                    title: { display: true, text: 'Température (°C)' }
+                }
+            }
+        }
+    });
+</script>
 
 </body>
 </html>

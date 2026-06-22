@@ -79,7 +79,7 @@ DATABASES = {
         'NAME': 'sae204',
         'USER': 'toto',
         'PASSWORD': 'toto',
-        'HOST': '10.252.9.76',
+        'HOST': '10.252.9.77',
         'PORT': '3306',
     }
 }
